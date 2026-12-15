@@ -11,15 +11,13 @@ import torch.utils.data
 import torchvision
 
 from PIL import Image
-import faster_coco_eval
+from faster_coco_eval import COCO
 import faster_coco_eval.core.mask as coco_mask
 from ._dataset import DetDataset
 from .._misc import convert_to_tv_tensor
 from ...core import register
 
 torchvision.disable_beta_transforms_warning()
-faster_coco_eval.init_as_pycocotools()
-Image.MAX_IMAGE_PIXELS = None
 
 __all__ = ['CocoDetection']
 
@@ -30,7 +28,10 @@ class CocoDetection(torchvision.datasets.CocoDetection, DetDataset):
     __share__ = ['remap_mscoco_category']
 
     def __init__(self, img_folder, ann_file, transforms, return_masks=False, remap_mscoco_category=False):
-        super(CocoDetection, self).__init__(img_folder, ann_file)
+        # Use torchvision's loaders with our own COCO backend, local to this dataset.
+        torchvision.datasets.VisionDataset.__init__(self, img_folder)
+        self.coco = COCO(ann_file)
+        self.ids = sorted(self.coco.imgs)
         self._transforms = transforms
         self.prepare = ConvertCocoPolysToMask(return_masks)
         self.img_folder = img_folder

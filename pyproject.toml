@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtdetrv4"
+version = "0.1.0"
+description = "RT-DETRv4 object detection with vision foundation model distillation"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+rtdetrv4-train = "rtdetrv4.cli:cli"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+# Keep the original checkout layout without installing top-level engine or configs.
+[tool.setuptools]
+include-package-data = false
+package-dir = {rtdetrv4 = "engine", "rtdetrv4.configs" = "configs"}
+packages = [
+    "rtdetrv4",
+    "rtdetrv4.backbone",
+    "rtdetrv4.configs",
+    "rtdetrv4.core",
+    "rtdetrv4.data",
+    "rtdetrv4.data.dataset",
+    "rtdetrv4.data.transforms",
+    "rtdetrv4.misc",
+    "rtdetrv4.optim",
+    "rtdetrv4.rtv4",
+    "rtdetrv4.solver",
+]
+
+[tool.setuptools.package-data]
+"rtdetrv4.configs" = ["*.yml", "**/*.yml"]

@@ -87,6 +87,58 @@ conda activate rtv4
 pip install -r requirements.txt
 ```
 
+### Install as a Python package
+
+From the repository root, run `python -m pip install .` to install the trainer
+and YAML presets, or `python -m pip install -e .` for development. If you need a
+specific PyTorch build for your GPU, install matching versions of PyTorch and
+torchvision first.
+
+The installed command accepts the same arguments as `python train.py`.
+Use a trusted local configuration with your dataset, teacher and checkpoint
+paths. The package does not include datasets, pretrained weights or the
+DINOv3 repository.
+
+```shell
+rtdetrv4-train --help
+rtdetrv4-train -c /path/to/experiment.yml --use-amp --seed 0
+```
+
+You can also build the student directly from a bundled preset. This CPU example
+uses random weights and needs no downloads after installation.
+
+```python
+import torch
+from rtdetrv4.configs import config_path
+from rtdetrv4.core import YAMLConfig
+
+preset = config_path("rtv4/rtv4_hgnetv2_s_coco.yml")
+cfg = YAMLConfig(str(preset), HGNetv2={"pretrained": False}, eval_spatial_size=None)
+model = cfg.model.eval()
+with torch.no_grad():
+    predictions = model(torch.zeros(1, 3, 256, 256))
+print(predictions["pred_boxes"].shape)  # torch.Size([1, 300, 4])
+```
+
+To train from a bundled preset without editing installed files, pass its path
+to the same CLI from Python. Set up the training data as described below and
+adjust the teacher paths to your environment.
+
+```python
+from rtdetrv4.cli import cli
+from rtdetrv4.configs import config_path
+
+if __name__ == "__main__":
+    cli([
+        "-c", str(config_path("rtv4/rtv4_hgnetv2_s_coco.yml")),
+        "--use-amp", "--seed", "0",
+        "-u", "teacher_model.dinov3_repo_path=/path/to/dinov3",
+        "teacher_model.dinov3_weights_path=/path/to/teacher.pth",
+    ])
+```
+
+Run `python tests/test_package.py` from the checkout to check an installation.
+
 ### Data Preparation
 
 <details>
